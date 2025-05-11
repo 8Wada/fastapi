@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app
+    volumes:
+      - ./app:/var/www/html/app
+    ports:
+      - "${APP_PORT}:80"
+    environment:
+      SERVER: ${DB_SERVER}
+      DATABASE: ${DB_NAME}
+      USERNAME: ${DB_USER}
+      PASSWORD: ${DB_PASS}
+    networks:
+      - app-network
+
+  db:
+    container_name: ${DB_SERVER}
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    ports:
+      - "${DB_PORT}:1433"
+    environment:
+      SA_PASSWORD: ${DB_PASS}
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_DATA_DIR: /var/opt/mssql/data
+      MSSQL_LOG_DIR: /var/opt/mssql/log
+    volumes:
+      - db_data:/var/opt/mssql/data
+      - db_log:/var/opt/mssql/log
+      - db_backup:/var/opt/mssql/backup
+    user: '0:0'
+    command:
+      - /bin/bash
+      - -c
+      - |
+        mkdir -p /var/opt/mssql/data /var/opt/mssql/log /var/opt/mssql/backup
+        chown -R mssql:mssql /var/opt/mssql
+        /opt/mssql/bin/sqlservr
+    networks:
+      - app-network
+
+volumes:
+  db_data:
+  db_log:
+  db_backup:
+
+networks:
+  app-network:
+    driver: bridge
