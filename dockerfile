@@ -1,4 +1,4 @@
-FROM python:3.9-slim-buster
+FROM python:3.9-slim-bullseye
 
 # 1) Variables de entorno para aceptar EULA y evitar interacciones
 ENV ACCEPT_EULA=Y \
@@ -14,7 +14,7 @@ RUN apt-get update \
       ca-certificates \
  && curl https://packages.microsoft.com/keys/microsoft.asc \
       | apt-key add - \
- && curl https://packages.microsoft.com/config/debian/10/prod.list \
+ && curl https://packages.microsoft.com/config/debian/11/prod.list \
       > /etc/apt/sources.list.d/mssql-release.list \
  && apt-get update
 
